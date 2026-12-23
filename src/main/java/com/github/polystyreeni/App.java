@@ -2,6 +2,9 @@ package com.github.polystyreeni;
 
 import java.util.concurrent.Executors;
 
+import javax.swing.UIManager;
+
+import com.formdev.flatlaf.FlatDarkLaf;
 import com.github.polystyreeni.gamelauncher.core.Destroyables;
 import com.github.polystyreeni.gamelauncher.core.DownloadHandler;
 import com.github.polystyreeni.gamelauncher.core.GameStarter;
@@ -48,6 +51,13 @@ public class App {
                 versionRepository, settingsManager);
 
             destroyables.add(downloadHandler::destroy);
+
+            // Look and feel
+            try {
+                UIManager.setLookAndFeel(new FlatDarkLaf());
+            } catch (Exception e) {
+                logger.warn("Setting L&F failed, using default", e);
+            }
 
             new MainWindow(versionRepository, settingsManager, initialSettings, downloadHandler, gameStarter, destroyables);
         } catch (InitializationException e) {

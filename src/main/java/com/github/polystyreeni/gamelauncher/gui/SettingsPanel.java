@@ -32,8 +32,8 @@ public class SettingsPanel extends JPanel {
         final JTextField savePathTextField = new JTextField();
         final JButton fileChooserButton = new JButton("...");
         final JCheckBox separateDownloadsCheckBox = new JCheckBox("Separate downloads");
-        final JCheckBox transferSavesFromPrevious = new JCheckBox("Transfer saves from previous version");
-        final JCheckBox clearSavesCheckBox = new JCheckBox("Clear saves on new version install");
+        final JCheckBox transferSavesFromPrevious = new JCheckBox("Transfer saves from previous version [UNSUPPORTED]");
+        final JCheckBox clearSavesCheckBox = new JCheckBox("Clear saves on new version install [UNSUPPORTED]");
         final JButton cancelButton = new JButton("Cancel");
         final JButton applyButton = new JButton("Apply");
 
@@ -137,7 +137,6 @@ public class SettingsPanel extends JPanel {
         });
 
         cancelButton.addActionListener(l -> {
-            System.out.println("Cancel");
             cancelAction.run();
         });
 
@@ -174,7 +173,6 @@ public class SettingsPanel extends JPanel {
     }
 
     private static boolean pathValid(String pathStr) {
-        System.out.println("Checking for path: " + pathStr);
         try {
             final Path path = Path.of(pathStr);
             return Files.exists(path);

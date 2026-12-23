@@ -62,8 +62,8 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
 
     private String toVersionString(String delimiter, boolean includePatch, boolean whiteSpaceAdditional, boolean shortLabels) {
         final StringBuilder sb = new StringBuilder();
-        sb.append(major).append(VERSION_DELIMITER);
-        sb.append(minor).append(VERSION_DELIMITER);
+        sb.append(major).append(delimiter);
+        sb.append(minor).append(delimiter);
         sb.append(subMinor);
         if (this.experimental) {
             sb.append(whiteSpaceAdditional ? " " : delimiter);

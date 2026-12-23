@@ -142,6 +142,7 @@ public class DownloadHandler implements Destroyable {
 
     private void updateInternal() {
         setStatus(LauncherStatus.DOWNLOADING);
+        this.running = true;
         try {
             final Path installPath = this.webClient.downloadGame(this::setStatus);
             final String absolutePathStr = installPath.toAbsolutePath().toString();
@@ -170,7 +171,7 @@ public class DownloadHandler implements Destroyable {
             final List<GameVersion> oldVersions = this.versionRepository.findSorted();
             if (oldVersions.size() >= 2) {
                 final GameVersion toTranferFrom = oldVersions.get(oldVersions.size() - 2);
-                System.out.println("TODO: Transfer saves from previous");
+                Logger.getInstance().warn("Transfer saves feature not implemented in this version");
                 // TODO: Implementation
             }
         }
@@ -178,7 +179,8 @@ public class DownloadHandler implements Destroyable {
 
     private void clearSavesIfNecessary() {
         if (this.settingsManager.getSettings().clearSavesOnVersionOverride()) {
-            final String pathStr = this.versionRepository.getInstallPath(this.fetchedVersion);
+            Logger.getInstance().warn("Clear saves feature not implemented in this version");
+            /*final String pathStr = this.versionRepository.getInstallPath(this.fetchedVersion);
             if (pathStr != null) {
                 final Path path = Path.of(pathStr);
                 final Path savesPath = Path.of(path.toString(), "Saves");
@@ -187,7 +189,7 @@ public class DownloadHandler implements Destroyable {
                 } catch (Exception e) {
                     System.out.println("Failed to delete saves from previous version");
                 }
-            }
+            }*/
         }
     }
 

@@ -17,6 +17,7 @@ import com.github.polystyreeni.gamelauncher.data.GameVersion;
 import com.github.polystyreeni.gamelauncher.data.LauncherStatus;
 import com.github.polystyreeni.gamelauncher.exception.DownloadProcessorException;
 import com.github.polystyreeni.gamelauncher.exception.InvalidVersionException;
+import com.github.polystyreeni.gamelauncher.log.Logger;
 import com.github.polystyreeni.gamelauncher.settings.DownloadProperty;
 import com.github.polystyreeni.gamelauncher.settings.LauncherProperties;
 import com.github.polystyreeni.gamelauncher.settings.LauncherSettings;
@@ -118,11 +119,9 @@ public class DefaultWebClient implements WebClient {
         WebClientException latestException = null;
         DownloadProperty newestProperty = null;
         for (DownloadProperty property : launcherProperties.getRemoteLinks()) {
-            System.out.println("Checking for property: " + property);
             try {
                 GameVersion version = fetchVersionInfo(property);
                 if (version.isNewer(latestVersion)) {
-                    System.out.println("Latest version is " + version);
                     latestVersion = version;
                     newestProperty = property;
                 }
@@ -130,6 +129,8 @@ public class DefaultWebClient implements WebClient {
                 latestException = e;
             }
         }
+
+        Logger.getInstance().debug("Latest found version is {0}", latestVersion);
 
         if (latestVersion == null) {
             if (latestException != null) {
@@ -143,9 +144,8 @@ public class DefaultWebClient implements WebClient {
     }
 
     private GameVersion fetchVersionInfo(DownloadProperty property) throws WebClientException {
-        System.out.println("Fetching version from " + property.getVersionUrl());
         final HttpResponse<String> response = httpStringResponse(property.getVersionUrl());
-        System.out.println("Respnse = " + response.body());
+        Logger.getInstance().debug("Respnse = {0}", response.body());
         if (response.statusCode() == 200) {
             try {
                 return GameVersion.parse(response.body());

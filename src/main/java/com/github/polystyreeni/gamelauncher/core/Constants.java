@@ -17,7 +17,7 @@ public class Constants {
 
     // Version info (for About menu)
     public static final String APPLICATION_NAME = "PolyGameLauncher";
-    public static final String APPLICATION_VERSION = "1.0.0";
+    public static final String APPLICATION_VERSION = "0.9.0";
     public static final String VERSION_CONTROL_URL = "https://github.com/Polystyreeni/PolyGameLauncher";
 
     // Logging

@@ -40,7 +40,7 @@ public class DefaultZipDownloadProcessor implements DownloadProcessor {
         if (settings.isSeparateDownloads()) {
             // Make new directory for version
             extractPath = Path.of(settings.getDownloadPath(), Constants.INSTALL_DIR_NAME, this.gameVersion.toDirectoryString()).toFile();
-            if (!extractPath.mkdirs()) {
+            if (!extractPath.isDirectory() && !extractPath.mkdirs()) {
                 throw new DownloadProcessorException("Cannot create installation directory for version " + this.gameVersion);
             }
         } else {

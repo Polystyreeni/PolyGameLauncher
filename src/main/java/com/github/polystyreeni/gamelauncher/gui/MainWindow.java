@@ -46,6 +46,7 @@ public class MainWindow implements Destroyable {
     private static final Dimension MIN_SIZE = new Dimension(640, 480);
     private static final Dimension SETTINGS_MIN_SIZE = new Dimension(400, 250);
     private static final Dimension UPDATE_MIN_SIZE = new Dimension(400, 300);
+    private static final Dimension ABOUT_MIN_SIZE = new Dimension(420, 150);
 
     private static final String UPDATE_MENU_NAME = "updatemenu";
 
@@ -68,6 +69,7 @@ public class MainWindow implements Destroyable {
 
     private JDialog activeSettingsPanel = null;
     private JDialog requestUpdateDialog = null;
+    private JDialog aboutDialog = null;
 
     public MainWindow(VersionRepository versionRepository, SettingsManager settingsManager, 
         LauncherSettings initialSettings, DownloadHandler downloadHandler, 
@@ -177,6 +179,11 @@ public class MainWindow implements Destroyable {
             this.requestUpdateDialog = null;
         }
 
+        if (this.aboutDialog != null) {
+            this.aboutDialog.dispose();
+            this.aboutDialog = null;
+        }
+
         this.mainFrame.dispose();
     }
 
@@ -212,12 +219,27 @@ public class MainWindow implements Destroyable {
 
         editMenu.add(settingsItem);
 
+        final JMenu aboutMenu = new JMenu("Help");
+        final JMenuItem aboutItem = new JMenuItem("About");
+
+        aboutItem.addActionListener(l -> {
+            if (this.aboutDialog == null) {
+                Logger.getInstance().debug("Open about menu");
+                this.aboutDialog = createAboutDialog();
+                this.aboutDialog.setVisible(true);
+                this.aboutDialog.setAlwaysOnTop(true);
+            }
+        });
+
+        aboutMenu.add(aboutItem);
+
         // TODO: Delete/relocate game versions
         // TODO: Transfer saves when install path is changed
 
         bar.add(fileMenu);
         bar.add(editMenu);
         bar.add(versionMenu);
+        bar.add(aboutMenu);
 
         return bar;
     }
@@ -292,6 +314,21 @@ public class MainWindow implements Destroyable {
         return dialog;
     }
 
+    private JDialog createAboutDialog() {
+        final AboutPanel aboutPanel = new AboutPanel();
+
+        final JDialog dialog = new JDialog(this.mainFrame);
+        dialog.setTitle("About");
+        dialog.setLayout(new MigLayout("", "[fill, grow]"));
+        dialog.add(aboutPanel);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.addWindowListener(createAboutWindowAdapter());
+        dialog.setSize(ABOUT_MIN_SIZE);
+        dialog.setMinimumSize(ABOUT_MIN_SIZE);
+        dialog.setResizable(false);
+        return dialog;
+    }
+
     private void onSettingsApplied() {
         this.activeSettingsPanel.dispose();
         this.activeSettingsPanel = null;
@@ -349,6 +386,17 @@ public class MainWindow implements Destroyable {
                     // Dialog closed from close button
                     MainWindow.this.downloadHandler.rejectVersionUpdate();
                     MainWindow.this.requestUpdateDialog = null;
+                }
+            }
+        };
+    }
+
+    private WindowAdapter createAboutWindowAdapter() {
+        return new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                if (MainWindow.this.aboutDialog != null) {
+                    MainWindow.this.aboutDialog = null;
                 }
             }
         };
@@ -433,7 +481,6 @@ public class MainWindow implements Destroyable {
     }
 
     private void addUpdateMenuItemIfNotExists() {
-        System.out.println("addUpdateMenuItemIfNotExists");
         for (int i = 0; i < this.menuBar.getMenuCount(); ++i) {
             final JMenu menu = this.menuBar.getMenu(i);
             if (UPDATE_MENU_NAME.equals(menu.getName())) {
@@ -486,10 +533,11 @@ public class MainWindow implements Destroyable {
                     }
                     break;
                 case REQUESTING_VERSION_UPDATE:
+                    MainWindow.this.playButton.setEnabled(false);
                     requestVersionUpdate();
                     break;
                 case DOWNLOADING, PATCHING, DECOMPRESSING, INITIALIZING:
-                    // No need to do anything
+                    MainWindow.this.playButton.setEnabled(false);
                     break;
                 default:
                     throw new IllegalArgumentException("Illegal state change to " + newStatus);

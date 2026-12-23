@@ -165,9 +165,11 @@ public class Logger implements Destroyable {
             if (Files.exists(Constants.LOG_FILE_PATH)) {
                 // Transfer contents of existing log file to prev log file
                 Files.copy(Constants.LOG_FILE_PATH, Constants.LOG_FILE_PREV_PATH, StandardCopyOption.REPLACE_EXISTING);
-            } else {
-                Files.createFile(Constants.LOG_FILE_PATH);
+                Files.delete(Constants.LOG_FILE_PATH);
             }
+
+            Files.createFile(Constants.LOG_FILE_PATH);
+            
         } catch (IOException e) {
             System.out.println("Could not prepare log file: " + e.getMessage());
             return false;

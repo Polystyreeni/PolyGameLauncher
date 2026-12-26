@@ -1,6 +1,5 @@
 package com.github.polystyreeni.gamelauncher.core;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -11,7 +10,9 @@ import com.github.polystyreeni.gamelauncher.data.GameVersion;
 import com.github.polystyreeni.gamelauncher.data.LauncherStatus;
 import com.github.polystyreeni.gamelauncher.data.VersionRepository;
 import com.github.polystyreeni.gamelauncher.exception.DownloadProcessorException;
+import com.github.polystyreeni.gamelauncher.install.PostInstallTaskQueue;
 import com.github.polystyreeni.gamelauncher.log.Logger;
+import com.github.polystyreeni.gamelauncher.settings.LauncherProperties;
 import com.github.polystyreeni.gamelauncher.settings.LauncherSettings;
 import com.github.polystyreeni.gamelauncher.settings.VersionInstall;
 import com.github.polystyreeni.gamelauncher.web.WebClient;
@@ -26,6 +27,7 @@ public class DownloadHandler implements Destroyable {
     private final WebClient webClient;
     private final VersionRepository versionRepository;
     private final SettingsManager settingsManager;
+    private final LauncherProperties launcherProperties;
 
     private final List<DownloadHandlerListener> listeners = new CopyOnWriteArrayList<>();
 
@@ -34,11 +36,13 @@ public class DownloadHandler implements Destroyable {
     private volatile LauncherStatus status = LauncherStatus.INITIALIZING;
 
     public DownloadHandler(ExecutorService executorService, WebClient webClient, 
-        VersionRepository versionRepository, SettingsManager settingsManager) {
+        VersionRepository versionRepository, SettingsManager settingsManager,
+        LauncherProperties launcherProperties) {
         this.executorService = executorService;
         this.webClient = webClient;
         this.versionRepository = versionRepository;
         this.settingsManager = settingsManager;
+        this.launcherProperties = launcherProperties;
     }
 
     @Override
@@ -46,10 +50,18 @@ public class DownloadHandler implements Destroyable {
         this.executorService.shutdown();
     }
 
+    /**
+     * Checks if a download/decompressing process in in progress.
+     * @return true if a process is running.
+     */
     public boolean isRunning() {
         return this.running;
     }
 
+    /**
+     * Return the latest fetched version.
+     * @return the latest fetched version. Can be null.
+     */
     public GameVersion getFetchedVersion() {
         return this.fetchedVersion;
     }
@@ -66,6 +78,10 @@ public class DownloadHandler implements Destroyable {
         this.executorService.submit(this::checkForUpdatesInternal);
     }
 
+    /**
+     * Requests a change log from remote.
+     * @param resultConsumer consumer for result.
+     */
     public void requestChangeLog(final Consumer<String> resultConsumer) {
         this.executorService.submit(() -> {
             try {
@@ -86,7 +102,7 @@ public class DownloadHandler implements Destroyable {
             throw new IllegalStateException("Cannot confirm update when update is not pending (status=" + this.status+ ")");
         }
 
-        this.executorService.submit(this::updateInternal);
+        this.executorService.submit(() -> updateInternal(false));
     }
 
     /**
@@ -101,11 +117,19 @@ public class DownloadHandler implements Destroyable {
         this.running = false;
     }
 
+    /**
+     * Adds a listener that gets notified when state changes.
+     * @param listener listener to add.
+     */
     public void addListener(DownloadHandlerListener listener) {
         this.listeners.add(listener);
         listener.onStatusChange(status);
     }
 
+    /**
+     * Removes a listener.
+     * @param listener listener to remove.
+     */
     public void removeListener(DownloadHandlerListener listener) {
         this.listeners.remove(listener);
     }
@@ -140,8 +164,8 @@ public class DownloadHandler implements Destroyable {
         }
     }
 
-    private void updateInternal() {
-        setStatus(LauncherStatus.DOWNLOADING);
+    private void updateInternal(boolean patch) {
+        setStatus(patch ? LauncherStatus.PATCHING : LauncherStatus.DOWNLOADING);
         this.running = true;
         try {
             final Path installPath = this.webClient.downloadGame(this::setStatus);
@@ -152,8 +176,20 @@ public class DownloadHandler implements Destroyable {
                 .build());
             this.versionRepository.add(this.fetchedVersion, absolutePathStr);
 
-            transferSavesIfNecessary();
-            clearSavesIfNecessary();
+            if (patch) {
+                // Patch has no post tasks but it should remove all non-patched versions
+                Logger.getInstance().debug("Patch, removing old versions ");
+                final List<GameVersion> versionsRemoved = this.versionRepository
+                    .removeOldPatchesOf(this.fetchedVersion);
+                this.settingsManager.setSettings(new LauncherSettings.Builder(this.settingsManager.getSettings())
+                    .withVersionsRemoved(versionsRemoved).build());
+            } else {
+                // Run post tasks
+                final PostInstallTaskQueue taskQueue = new PostInstallTaskQueue(fetchedVersion, 
+                    this.settingsManager.getSettings(), this.versionRepository, this.launcherProperties);
+                taskQueue.process();
+            }
+
             setStatus(LauncherStatus.READY);
         } catch (WebClientException e) {
             Logger.getInstance().warn("Failed to download latest game version", e);
@@ -166,35 +202,9 @@ public class DownloadHandler implements Destroyable {
         }
     }
 
-    private void transferSavesIfNecessary() {
-        if (this.settingsManager.getSettings().isTransferSavesFromOld()) {
-            final List<GameVersion> oldVersions = this.versionRepository.findSorted();
-            if (oldVersions.size() >= 2) {
-                final GameVersion toTranferFrom = oldVersions.get(oldVersions.size() - 2);
-                Logger.getInstance().warn("Transfer saves feature not implemented in this version");
-                // TODO: Implementation
-            }
-        }
-    }
-
-    private void clearSavesIfNecessary() {
-        if (this.settingsManager.getSettings().clearSavesOnVersionOverride()) {
-            Logger.getInstance().warn("Clear saves feature not implemented in this version");
-            /*final String pathStr = this.versionRepository.getInstallPath(this.fetchedVersion);
-            if (pathStr != null) {
-                final Path path = Path.of(pathStr);
-                final Path savesPath = Path.of(path.toString(), "Saves");
-                try {
-                    Files.deleteIfExists(savesPath);
-                } catch (Exception e) {
-                    System.out.println("Failed to delete saves from previous version");
-                }
-            }*/
-        }
-    }
-
     private void applyPatch() {
-        setStatus(LauncherStatus.PATCHING);
+        Logger.getInstance().debug("Applying patch");
+        updateInternal(true);
     }
 
     private void setStatus(LauncherStatus status) {

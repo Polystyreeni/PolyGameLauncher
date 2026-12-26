@@ -53,6 +53,10 @@ public class VersionInstall {
             withVersion(version).withInstallPath(installPath);
         }
 
+        public GameVersion getVersion() {
+            return this.version;
+        }
+
         public Builder withVersion(GameVersion version) {
             this.version = version;
             return this;

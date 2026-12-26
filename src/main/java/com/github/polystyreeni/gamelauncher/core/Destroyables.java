@@ -4,6 +4,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * Collection of destroyables in a single object.
+ */
 public class Destroyables implements Destroyable {
 
     private final List<Destroyable> destroyables = new CopyOnWriteArrayList<>();

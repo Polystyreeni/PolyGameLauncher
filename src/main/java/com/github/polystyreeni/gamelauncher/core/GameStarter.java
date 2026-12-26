@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import com.github.polystyreeni.gamelauncher.exception.LaunchGameException;
+import com.github.polystyreeni.gamelauncher.log.Logger;
 import com.github.polystyreeni.gamelauncher.settings.LauncherProperties;
 
 /**
@@ -20,11 +21,16 @@ public class GameStarter {
         this.properties = properties;
     }
 
+    /**
+     * Launches the game.
+     * @param installPath path where the game is installed.
+     * @throws LaunchGameException
+     */
     public void launchGame(String installPath) throws LaunchGameException {
         System.out.println("Starting game");
 
         final Path launchPath = Paths.get(installPath, properties.getLaunchPath());
-        System.out.println("Launch path = " + launchPath.toAbsolutePath().toString());
+        Logger.getInstance().debug("Launch path: {0}", launchPath.toAbsolutePath().toString());
 
         final String os = System.getProperty("os.name");
         if (!os.toLowerCase().contains("windows")) {

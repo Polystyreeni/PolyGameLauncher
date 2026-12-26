@@ -22,6 +22,8 @@ public class LauncherPropertiesHandler extends DefaultHandler {
     private static final String NAME_CHANGELOG_LINK = "changeLogUrl";
     private static final String NAME_DOWNLOAD_LINK = "downloadUrl";
     private static final String NAME_LAUNCH_PATH = "launchPath";
+    private static final String NAME_SAVE_PATH = "savePath";
+    private static final String NAME_CONFIG_PATH = "configPath";
     private static final String NAME_LOG_LEVEL = "logLevel";
 
     private LauncherProperties.Builder builder;
@@ -53,7 +55,10 @@ public class LauncherPropertiesHandler extends DefaultHandler {
             case NAME_LINK:
                 this.builder.withRemoteLink(new DownloadProperty.Builder());
                 break;
-            case NAME_LINK_TYPE, NAME_VERSION_LINK, NAME_CHANGELOG_LINK, NAME_DOWNLOAD_LINK, NAME_LAUNCH_PATH, NAME_LOG_LEVEL:
+            case NAME_LINK_TYPE, NAME_VERSION_LINK, 
+                NAME_CHANGELOG_LINK, NAME_DOWNLOAD_LINK, 
+                NAME_LAUNCH_PATH, NAME_SAVE_PATH, 
+                NAME_CONFIG_PATH, NAME_LOG_LEVEL:
                 this.elementValue = new StringBuilder();
                 break;
             default:
@@ -78,6 +83,12 @@ public class LauncherPropertiesHandler extends DefaultHandler {
                 break;
             case NAME_LAUNCH_PATH:
                 builder.withLaunchPath(elementValue.toString());
+                break;
+            case NAME_SAVE_PATH:
+                builder.withSavePath(elementValue.toString());
+                break;
+            case NAME_CONFIG_PATH:
+                builder.withConfigPath(elementValue.toString());
                 break;
             case NAME_LOG_LEVEL:
                 builder.withLogLevel(Logger.LogLevel.valueOf(elementValue.toString()));

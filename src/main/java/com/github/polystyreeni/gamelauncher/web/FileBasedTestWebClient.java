@@ -17,7 +17,7 @@ import com.github.polystyreeni.gamelauncher.settings.LauncherSettings;
  */
 public class FileBasedTestWebClient implements WebClient {
 
-    private static final GameVersion GAME_VERSION = new GameVersion(0, 2, 1, true, 0);
+    private static final GameVersion GAME_VERSION = new GameVersion(0, 2, 1, false, 1);
     private static final Path CHANGELOG_PATH = Paths.get("launchertest", "changelog.txt");
     private static final Path GAME_PATH = Paths.get("launchertest", "Build.zip");
 
@@ -35,8 +35,6 @@ public class FileBasedTestWebClient implements WebClient {
     @Override
     public Path downloadGame(Consumer<LauncherStatus> downloadStatusConsumer)
             throws WebClientException, DownloadProcessorException {
-        downloadStatusConsumer.accept(LauncherStatus.DOWNLOADING);
-
         final LauncherSettings settings = this.settingsManager.getSettings();
         try {
             System.out.println("downloadGame started");

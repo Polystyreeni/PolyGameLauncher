@@ -61,6 +61,10 @@ public class SettingsManager {
         }
     }
 
+    /**
+     * Saves the given settings to a file.
+     * @param settings settings to save.
+     */
     public void saveSettings(LauncherSettings settings) {
         Logger.getInstance().debug("Saving settings");
         try {

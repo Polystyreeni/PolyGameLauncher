@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.github.polystyreeni.gamelauncher.log.Logger;
 import com.github.polystyreeni.gamelauncher.settings.LauncherSettings;
 
 /**
@@ -21,20 +22,25 @@ public class VersionRepository {
         void onVersionsChanged();
     }
 
+    private final Object lock = new Object();
     private final Map<GameVersion, String> versionMap = new HashMap<>();
-
     private final List<VersionRepoListener> versionRepoListeners = new CopyOnWriteArrayList<>();
 
-    private final Object lock = new Object();
-
+    /**
+     * Initializes versions from the settings file.
+     * @param settings
+     */
     public VersionRepository(LauncherSettings settings) {
         if (settings != null) {
-            settings.getVersionInstalls().forEach(install -> add(install.getVersion(), install.getInstallPath()));
+            settings.getVersionInstalls().forEach(install -> {
+                Logger.getInstance().debug("Adding version {0} to version repo", install.getVersion());
+                add(install.getVersion(), install.getInstallPath());
+            });
         }
     }
 
     /**
-     * Finds all installed game versions in descending order.
+     * Finds all installed game versions in ascending order.
      * @return
      */
     public List<GameVersion> findSorted() {
@@ -72,7 +78,7 @@ public class VersionRepository {
 
     /**
      * Remove game version.
-     * @param version
+     * @param version version to remove
      */
     public void remove(GameVersion version) {
         final boolean removed;
@@ -99,6 +105,28 @@ public class VersionRepository {
     }
 
     /**
+     * Removes old patches of the given version.
+     * @param latestPatch version to remove patches from
+     * @return removed versions
+     */
+    public List<GameVersion> removeOldPatchesOf(GameVersion latestPatch) {
+        final List<GameVersion> toRemove;
+        synchronized (this.lock) {
+            toRemove = this.versionMap.keySet().stream()
+                .filter(v -> latestPatch.isPatchOfSameVersion(v))
+                .toList();
+            Logger.getInstance().debug("Removed old patches: {0}", toRemove);
+            toRemove.forEach(this.versionMap::remove);
+        }
+
+        if (!toRemove.isEmpty()) {
+            this.versionRepoListeners.forEach(VersionRepoListener::onVersionsChanged);
+        }
+
+        return toRemove;
+    }
+
+    /**
      * Adds a listener that gets notified when versions change.
      * @param listener listener to add
      */
@@ -106,6 +134,10 @@ public class VersionRepository {
         this.versionRepoListeners.add(listener);
     }
 
+    /**
+     * Removes listener from repository.
+     * @param listener listener to remove.
+     */
     public void removeListener(VersionRepoListener listener) {
         this.versionRepoListeners.remove(listener);
     }

@@ -25,13 +25,14 @@ public class LauncherSettings {
         this.separateDownloads = builder.separateDownloads;
         this.transferSavesFromOld = builder.separateDownloads && builder.transferSavesFromOld;
         this.clearSavesOnVersionOverwrite = !builder.separateDownloads && builder.clearSavesOnVersionOverwrite;
-        this.activeVersion = builder.activeVersion;
 
         // Clear version installs which no longer exist
         this.versionInstalls = builder.versionInstalls.stream()
             .map(VersionInstall.Builder::build)
             .filter(this::installExists)
             .toList();
+
+        this.activeVersion = getLatestValidVersion(builder.activeVersion, this.versionInstalls);
     }
 
     public String getDownloadPath() {
@@ -67,6 +68,25 @@ public class LauncherSettings {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static GameVersion getLatestValidVersion(GameVersion requestedActiveVersion,
+        List<VersionInstall> versionInstalls) {
+        // Check if active version exists and if it doesn't, automatically activate latest found version.
+        GameVersion latestInstalled = null;
+        for (VersionInstall install : versionInstalls) {
+            if (install.getVersion().equals(requestedActiveVersion)) {
+                // Version exists
+                return requestedActiveVersion;
+            } else {
+                if (latestInstalled == null || install.getVersion().isNewer(latestInstalled)) {
+                    latestInstalled = install.getVersion();
+                }
+            }
+        }
+
+        Logger.getInstance().warn("Active game version has been uninstalled, switched active version to {0}", latestInstalled);
+        return latestInstalled;
     }
 
     public static class Builder {
@@ -134,6 +154,11 @@ public class LauncherSettings {
 
         public Builder withActiveVersion(GameVersion version) {
             this.activeVersion = version;
+            return this;
+        }
+
+        public Builder withVersionsRemoved(List<GameVersion> toRemove) {
+            this.versionInstalls.removeIf(vi -> toRemove.contains(vi.getVersion()));
             return this;
         }
 

@@ -1,5 +1,8 @@
 package com.github.polystyreeni.gamelauncher.data;
 
+/**
+ * Launcher status.
+ */
 public enum LauncherStatus {
     INITIALIZING,               // Application not yet initialized.
     CHECKING_VERSION,           // Application checking version from remote

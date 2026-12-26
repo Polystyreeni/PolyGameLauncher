@@ -17,6 +17,9 @@ import org.w3c.dom.Element;
 import com.github.polystyreeni.gamelauncher.core.Constants;
 import com.github.polystyreeni.gamelauncher.data.GameVersion;
 
+/**
+ * Writes settings to a file.
+ */
 public class SettingsWriter {
     private final LauncherSettings settings;
 
@@ -24,6 +27,12 @@ public class SettingsWriter {
         this.settings = settings;
     }
 
+    /**
+     * Writes launcher settings.
+     * @throws ParserConfigurationException
+     * @throws TransformerConfigurationException
+     * @throws TransformerException
+     */
     public void write() throws ParserConfigurationException, TransformerConfigurationException, TransformerException {
         final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
         final DocumentBuilder builder = dbf.newDocumentBuilder();

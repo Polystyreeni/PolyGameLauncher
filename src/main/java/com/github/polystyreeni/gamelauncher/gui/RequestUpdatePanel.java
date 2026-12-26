@@ -38,15 +38,14 @@ public class RequestUpdatePanel extends JPanel {
             downloadHandler.requestChangeLog(this::onChangeLogReceived);
         });
 
-        buttonPanel.add(changeLogButton, "wmin button, gap unrelated");
+        buttonPanel.add(changeLogButton, "wmin button, pushx");
         buttonPanel.add(cancelButton, "wmin button");
         buttonPanel.add(applyButton, "wmin button");
 
-        setLayout(new MigLayout());
-        add(updateLabel, "growx, pushx, wrap");
+        setLayout(new MigLayout("", "[]", "[fill][fill, grow][]"));
+        add(updateLabel, "growx, wrap");
+        add(changeLogPanel, "hidemode 0, span, grow, push");
         add(buttonPanel, "growx, pushx, wrap");
-        add(changeLogPanel, "hidemode 3, span, grow");
-
         this.changeLogPanel.setVisible(false);
     }
 
@@ -57,10 +56,14 @@ public class RequestUpdatePanel extends JPanel {
         sb.append("<br/>");
         sb.append("<br/>");
         sb.append("Latest installed version: ");
+        sb.append("<b>");
         sb.append(latestInstalledVersion == null ? "null" : latestInstalledVersion.toDisplayString());  // TODO: Should never be null here
+        sb.append("</b>");
         sb.append("<br/>");
-        sb.append("Latest avaiable version: ");
+        sb.append("Latest available version: ");
+        sb.append("<b>");
         sb.append(newVersion.toDisplayString());
+        sb.append("</b>");
         sb.append("</html>");
         return sb.toString();
     }
@@ -68,7 +71,7 @@ public class RequestUpdatePanel extends JPanel {
     private JTextArea createTextArea() {
         final JTextArea textArea = new JTextArea();
         textArea.setEditable(false);
-        textArea.setRows(8);
+        textArea.setRows(100);
         return textArea;
     }
 

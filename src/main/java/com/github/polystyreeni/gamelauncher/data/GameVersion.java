@@ -2,6 +2,14 @@ package com.github.polystyreeni.gamelauncher.data;
 
 import com.github.polystyreeni.gamelauncher.exception.InvalidVersionException;
 
+/**
+ * Game version data object.
+ * @param major major version
+ * @param minor minor version
+ * @param subMinor subminor version
+ * @param experimental is the version experimental
+ * @param patchVersion version patch number
+ */
 public record GameVersion(int major, int minor, int subMinor, boolean experimental, int patchVersion) 
     implements Comparable<GameVersion> {
 
@@ -11,6 +19,7 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
     private static final String VERSION_DELIMITER = ".";
     private static final String VERSION_DELIMITER_REGEX = "\\.";
     private static final String LABEL_EXPERIMENTAL_SHORT = "E";
+    private static final String LABEL_PATCH_PREFIX = "p";
 
     /**
      * Parses version from remote. Expected format: major.minor.subminor.E/S.patchVersion
@@ -27,9 +36,9 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
             final int subMinor = Integer.parseInt(parts[2]);
 
             final boolean experimental = parts.length > 3 && LABEL_EXPERIMENTAL_SHORT.equals(parts[3]);
-            final int patchVersion = parts.length > 4 ? Integer.parseInt(parts[4]) : 0;
-            return new GameVersion(major, minor, subMinor, experimental, patchVersion);
 
+            final int patchVersion = parts.length > 3 ? parsePatch(parts[parts.length - 1]) : 0;
+            return new GameVersion(major, minor, subMinor, experimental, patchVersion);
         } catch (Exception e) {
             throw new InvalidVersionException(e);
         }
@@ -45,7 +54,8 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
 
     /**
      * Creates a directory string for the version. Directory string is used when separate
-     * versions are downloaded to their own directories.
+     * versions are downloaded to their own directories. Note that directory string will not 
+     * include path version as patches are supposed to override their counterpart versions.
      * @return
      */
     public String toDirectoryString() {
@@ -53,29 +63,11 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
     }
 
     /**
-     * Format: major.minor.subminor (E/S patchVersion)
+     * Format: major.minor.subminor (Experimental) (p patchVersion)
      * @return
      */
     public String toDisplayString() {
         return toVersionString(VERSION_DELIMITER, true, true, false);
-    }
-
-    private String toVersionString(String delimiter, boolean includePatch, boolean whiteSpaceAdditional, boolean shortLabels) {
-        final StringBuilder sb = new StringBuilder();
-        sb.append(major).append(delimiter);
-        sb.append(minor).append(delimiter);
-        sb.append(subMinor);
-        if (this.experimental) {
-            sb.append(whiteSpaceAdditional ? " " : delimiter);
-            sb.append(shortLabels ? LABEL_EXPERIMENTAL_SHORT : LABEL_EXPERIMENTAL);
-        }
-
-        if (includePatch && this.patchVersion > 0) {
-            sb.append(whiteSpaceAdditional ? " " : delimiter);
-            sb.append("p").append(patchVersion);
-        }
-
-        return sb.toString();
     }
 
     /**
@@ -92,10 +84,20 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
             && thisVersion.experimental == toOverwrite.experimental;
     }
 
+    /**
+     * Checks if this version is newer than the provided version.
+     * @param other version to compare.
+     * @return true if version is newer than other.
+     */
     public boolean isNewer(GameVersion other) {
         return compareTo(other) > 0;
     }
 
+    /**
+     * Checks if the game version is a newer patch of the other version.
+     * @param other version to compare
+     * @return true if this version is a patch of other.
+     */
     public boolean isPatchOfSameVersion(GameVersion other) {
         if (other == null) {
             return false;
@@ -131,12 +133,42 @@ public record GameVersion(int major, int minor, int subMinor, boolean experiment
 
         final int experimentalCompare = this.experimental == other.experimental 
             ? 0 
-            : this.experimental ? 1 : -1;
+            : this.experimental ? -1 : 1;
 
         if (experimentalCompare != 0) {
             return experimentalCompare;
         }
 
         return Integer.compare(this.patchVersion, other.patchVersion);
+    }
+
+    private static int parsePatch(String patchStr) {
+        try {
+            if (patchStr.startsWith(LABEL_PATCH_PREFIX)) {
+                return Integer.parseInt(patchStr.trim().replace(LABEL_PATCH_PREFIX, ""));
+            } else {
+                return Integer.parseInt(patchStr.trim());
+            }
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private String toVersionString(String delimiter, boolean includePatch, boolean whiteSpaceAdditional, boolean shortLabels) {
+        final StringBuilder sb = new StringBuilder();
+        sb.append(major).append(delimiter);
+        sb.append(minor).append(delimiter);
+        sb.append(subMinor);
+        if (this.experimental) {
+            sb.append(whiteSpaceAdditional ? " " : delimiter);
+            sb.append(shortLabels ? LABEL_EXPERIMENTAL_SHORT : LABEL_EXPERIMENTAL);
+        }
+
+        if (includePatch && this.patchVersion > 0) {
+            sb.append(whiteSpaceAdditional ? " " : delimiter);
+            sb.append(LABEL_PATCH_PREFIX).append(patchVersion);
+        }
+
+        return sb.toString();
     }
 }

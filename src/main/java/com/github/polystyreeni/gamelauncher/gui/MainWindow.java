@@ -6,6 +6,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Objects;
 
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JDialog;
@@ -20,6 +21,7 @@ import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
+import com.github.polystyreeni.gamelauncher.core.Constants;
 import com.github.polystyreeni.gamelauncher.core.Destroyable;
 import com.github.polystyreeni.gamelauncher.core.Destroyables;
 import com.github.polystyreeni.gamelauncher.core.DownloadHandler;
@@ -44,7 +46,7 @@ import net.miginfocom.swing.MigLayout;
 public class MainWindow implements Destroyable {
     private static final Dimension PREFERRED_SIZE = new Dimension(1280, 720);
     private static final Dimension MIN_SIZE = new Dimension(640, 480);
-    private static final Dimension SETTINGS_MIN_SIZE = new Dimension(400, 250);
+    private static final Dimension SETTINGS_MIN_SIZE = new Dimension(420, 220);
     private static final Dimension UPDATE_MIN_SIZE = new Dimension(400, 300);
     private static final Dimension ABOUT_MIN_SIZE = new Dimension(420, 150);
 
@@ -164,6 +166,9 @@ public class MainWindow implements Destroyable {
             setUiActiveVersion(initialSettings.getActiveVersion());
             this.downloadHandler.checkForUpdates();
         }
+
+        final ImageIcon icon = new ImageIcon(Constants.APP_ICON_NAME);
+        this.mainFrame.setIconImage(icon.getImage());
     }
 
     @Override
@@ -440,9 +445,9 @@ public class MainWindow implements Destroyable {
         this.requestUpdateDialog.setTitle("Update available");
         this.requestUpdateDialog.setAlwaysOnTop(true);
         this.requestUpdateDialog.addWindowListener(createUpdateWindowAdapter());
-        this.requestUpdateDialog.setLayout(new MigLayout("fill"));
+        this.requestUpdateDialog.setLayout(new MigLayout(""));
         this.requestUpdateDialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        this.requestUpdateDialog.add(updatePanel);
+        this.requestUpdateDialog.add(updatePanel, "grow");
         this.requestUpdateDialog.setMinimumSize(UPDATE_MIN_SIZE);
         this.requestUpdateDialog.setPreferredSize(UPDATE_MIN_SIZE);
         this.requestUpdateDialog.setVisible(true);

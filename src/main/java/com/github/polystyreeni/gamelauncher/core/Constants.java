@@ -3,6 +3,9 @@ package com.github.polystyreeni.gamelauncher.core;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+/**
+ * Application constants.
+ */
 public class Constants {
     // NOTE: If you change these, make sure to update .gitignore as well
     private static final String SETTINGS_FILE_NAME = "settings.xml";
@@ -24,6 +27,9 @@ public class Constants {
     public static final Path LOG_DIRECTORY = Path.of("log");
     public static final Path LOG_FILE_PATH = Paths.get(LOG_DIRECTORY.toString(), "log.log");
     public static final Path LOG_FILE_PREV_PATH = Paths.get(LOG_DIRECTORY.toString(), "log-prev.log");
+
+    // Icon
+    public static final String APP_ICON_NAME = "src/main/resources/app-icon.png";
 
     private Constants() {
         // Static utility class

@@ -1,5 +1,8 @@
 package com.github.polystyreeni.gamelauncher.exception;
 
+/**
+ * Exception thrown when uncompressing the downloaded game data fails.
+ */
 public class DownloadProcessorException extends Exception {
     public DownloadProcessorException() {
         super();

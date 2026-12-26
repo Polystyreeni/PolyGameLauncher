@@ -42,7 +42,7 @@ public class GoogleDriveLargeZipProcessor extends DefaultZipDownloadProcessor {
             final String fileId = extractFileId(this.downloadProperty.getDownloadUrl());
             final String uuid = getConfirmationToken(downloadedFile);
             final String newUrl = DOWNLOAD_LINK_TEMPLATE.replace("{0}", fileId).replace("{1}", uuid);
-            Logger.getInstance().debug("New url = {0}", newUrl);
+            Logger.getInstance().trace("New url = {0}", newUrl);
             return reDownloadFile(newUrl);
         }
 

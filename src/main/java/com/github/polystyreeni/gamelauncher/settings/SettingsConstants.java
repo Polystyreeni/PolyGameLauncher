@@ -1,5 +1,8 @@
 package com.github.polystyreeni.gamelauncher.settings;
 
+/**
+ * Constants for launcher settings.
+ */
 public class SettingsConstants {
 
     public static final String NAME_ROOT = "settings";

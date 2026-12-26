@@ -11,11 +11,15 @@ import com.github.polystyreeni.gamelauncher.log.Logger;
 public class LauncherProperties {
     private final List<DownloadProperty> remoteLinks;
     private final String launchPath;
+    private final String savePath;
+    private final String configPath;
     private final Logger.LogLevel logLevel;
 
     private LauncherProperties(Builder builder) {
         this.remoteLinks = builder.remoteLinks.stream().map(DownloadProperty.Builder::build).toList();
         this.launchPath = builder.launchPath;
+        this.savePath = builder.savePath;
+        this.configPath = builder.configPath;
         this.logLevel = builder.logLevel;
     }
 
@@ -27,13 +31,22 @@ public class LauncherProperties {
         return this.launchPath;
     }
 
+    public String getSavePath() {
+        return this.savePath;
+    }
+
+    public String getConfigPath() {
+        return this.configPath;
+    }
+
     public Logger.LogLevel getLogLevel() {
         return this.logLevel;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.remoteLinks, this.launchPath, this.logLevel);
+        return Objects.hash(this.remoteLinks, this.launchPath, this.savePath, 
+            this.configPath, this.logLevel);
     }
 
     @Override
@@ -47,12 +60,16 @@ public class LauncherProperties {
         LauncherProperties other = (LauncherProperties) obj;
         return Objects.equals(this.remoteLinks, other.remoteLinks) 
             && Objects.equals(this.launchPath, other.launchPath)
+            && Objects.equals(this.savePath, other.savePath)
+            && Objects.equals(this.configPath, other.configPath)
             && this.logLevel == other.logLevel;
     }
 
     public static class Builder {
         private List<DownloadProperty.Builder> remoteLinks;
         private String launchPath;
+        private String savePath;
+        private String configPath;
         private Logger.LogLevel logLevel;
 
         public Builder setRemoteLinks(List<DownloadProperty.Builder> remoteLinks) {
@@ -62,6 +79,16 @@ public class LauncherProperties {
 
         public Builder withLaunchPath(String launchPath) {
             this.launchPath = Objects.requireNonNull(launchPath);
+            return this;
+        }
+
+        public Builder withSavePath(String savePath) {
+            this.savePath = savePath;
+            return this;
+        }
+
+        public Builder withConfigPath(String configPath) {
+            this.configPath = configPath;
             return this;
         }
 

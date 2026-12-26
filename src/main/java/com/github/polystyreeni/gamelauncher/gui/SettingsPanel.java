@@ -30,10 +30,11 @@ public class SettingsPanel extends JPanel {
         Runnable applyAction, Runnable cancelAction) {
         // Components
         final JTextField savePathTextField = new JTextField();
+        final Color defaultTextFg = savePathTextField.getForeground();
         final JButton fileChooserButton = new JButton("...");
         final JCheckBox separateDownloadsCheckBox = new JCheckBox("Separate downloads");
-        final JCheckBox transferSavesFromPrevious = new JCheckBox("Transfer saves from previous version [UNSUPPORTED]");
-        final JCheckBox clearSavesCheckBox = new JCheckBox("Clear saves on new version install [UNSUPPORTED]");
+        final JCheckBox transferSavesFromPrevious = new JCheckBox("Transfer saves from previous version");
+        final JCheckBox clearSavesCheckBox = new JCheckBox("Clear saves on new version install");
         final JButton cancelButton = new JButton("Cancel");
         final JButton applyButton = new JButton("Apply");
 
@@ -54,7 +55,7 @@ public class SettingsPanel extends JPanel {
         savePathTextField.setText(activeSettings.getDownloadPath());
         separateDownloadsCheckBox.setSelected(activeSettings.isSeparateDownloads());
         transferSavesFromPrevious.setSelected(activeSettings.isTransferSavesFromOld());
-        clearSavesCheckBox.setSelected(activeSettings.isSeparateDownloads());
+        clearSavesCheckBox.setSelected(activeSettings.clearSavesOnVersionOverride());
 
         // Set initial activity of buttons
         transferSavesFromPrevious.setEnabled(activeSettings.isSeparateDownloads());
@@ -84,7 +85,7 @@ public class SettingsPanel extends JPanel {
             }
 
             private void setDefaultTextFieldSettings() {
-                savePathTextField.setForeground(Color.BLACK);
+                savePathTextField.setForeground(defaultTextFg);
                 savePathTextField.setToolTipText(INSTALL_PATH_TOOLTIP);
             }
         });
@@ -140,18 +141,19 @@ public class SettingsPanel extends JPanel {
             cancelAction.run();
         });
 
-        setLayout(new MigLayout("", "[grow, fill][]"));
+        setLayout(new MigLayout("debug", "[grow, fill][]", "[][][][][][][fill, grow][]"));
         add(new JLabel("Install directory:"), "wrap");
         add(savePathTextField, "growx");
         add(fileChooserButton, "span, wrap");
         add(separateDownloadsCheckBox, "span, wrap");
         add(transferSavesFromPrevious, "span, wrap");
-        add(clearSavesCheckBox, "span, wrap");
+        add(clearSavesCheckBox, "span, pushy, wrap");
+        add(new JPanel(), "span, grow, push, wrap");
 
-        final JPanel buttonPanel = new JPanel(new MigLayout("ins 0"));
-        buttonPanel.add(cancelButton, "wmin button");
+        final JPanel buttonPanel = new JPanel(new MigLayout("ins 0", "[grow, push][]", "[grow, push]"));
+        buttonPanel.add(cancelButton, "alignr, wmin button");
         buttonPanel.add(applyButton, "wmin button");
-        add(buttonPanel, "span, pushx");
+        add(buttonPanel, "span, alignx right, aligny bottom, pushx, growy");
     }
 
     private void onValueChange(JButton applyButton, LauncherSettings.Builder currentSettings, 

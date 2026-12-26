@@ -16,6 +16,11 @@ public class PropertiesInitialier {
         // Static class
     }
 
+    /**
+     * Initializes launcher properties from config file.
+     * @return parsed properties.
+     * @throws InitializationException if initializing properties fails.
+     */
     public static LauncherProperties initialize() throws InitializationException {
         try {
             final SAXParserFactory factory = SAXParserFactory.newInstance();

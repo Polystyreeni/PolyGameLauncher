@@ -18,11 +18,12 @@ import com.github.polystyreeni.gamelauncher.core.Constants;
 import com.github.polystyreeni.gamelauncher.core.Destroyable;
 
 /**
- * Extremely simple logger. Logs data to file.
+ * Extremely simple logger. Logs data to file. 
+ * Also supports adding listeners to different log levels.
  */
 public class Logger implements Destroyable {
     public enum LogLevel {
-        POISON,     // Reserved for stopping logger, user cannot set
+        POISON,     // Reserved for stopping logger, user cannot set this value
         TRACE,
         DEBUG,
         INFO,
@@ -68,12 +69,12 @@ public class Logger implements Destroyable {
 
     @Override
     public void destroy() {
-        if (stopped) {
+        if (this.stopped) {
             System.out.println("Already stopped");
             return;
         }
 
-        stopped = true;
+        this.stopped = true;
         try {
             this.logQueue.put(POISON);
             this.loggerThread.join();
@@ -82,6 +83,10 @@ public class Logger implements Destroyable {
         }
     }
 
+    /**
+     * Sets the log level.
+     * @param logLevel log level to set.
+     */
     public void setLogLevel(LogLevel logLevel) {
         if (LogLevel.POISON == logLevel) {
             throw new IllegalArgumentException("Cannot set POISON as log level");
@@ -246,7 +251,7 @@ public class Logger implements Destroyable {
 
     private class LogQueueProcessor implements Runnable {
         /** Number of messages stored in memory, before messages are flushed to file */
-        private static final int MESSAGE_BUFFER_SIZE = 30;
+        private static final int MESSAGE_BUFFER_SIZE = 20;
 
         private final List<LogEntry> buffer = new ArrayList<>(MESSAGE_BUFFER_SIZE);
 

@@ -48,7 +48,7 @@ public class App {
             // final WebClient webClient = new FileBasedTestWebClient(settingsManager);
 
             final DownloadHandler downloadHandler = new DownloadHandler(Executors.newSingleThreadExecutor(), webClient,
-                versionRepository, settingsManager);
+                versionRepository, settingsManager, launcherProperties);
 
             destroyables.add(downloadHandler::destroy);
 

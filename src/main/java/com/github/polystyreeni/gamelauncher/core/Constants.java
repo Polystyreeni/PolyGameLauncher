@@ -29,7 +29,7 @@ public class Constants {
     public static final Path LOG_FILE_PREV_PATH = Paths.get(LOG_DIRECTORY.toString(), "log-prev.log");
 
     // Icon
-    public static final String APP_ICON_NAME = "src/main/resources/app-icon.png";
+    public static final String APP_ICON_NAME = "/app-icon.png";
 
     private Constants() {
         // Static utility class

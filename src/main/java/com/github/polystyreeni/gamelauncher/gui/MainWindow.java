@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
 import java.util.Objects;
 
 import javax.swing.ImageIcon;
@@ -167,8 +168,12 @@ public class MainWindow implements Destroyable {
             this.downloadHandler.checkForUpdates();
         }
 
-        final ImageIcon icon = new ImageIcon(Constants.APP_ICON_NAME);
-        this.mainFrame.setIconImage(icon.getImage());
+        try {
+            final ImageIcon icon = new ImageIcon(getClass().getResource(Constants.APP_ICON_NAME));
+            this.mainFrame.setIconImage(icon.getImage());
+        } catch (Exception e) {
+            Logger.getInstance().warn("Failed to load app icon: {0}", e.getMessage(), e);
+        }
     }
 
     @Override

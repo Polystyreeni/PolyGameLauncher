@@ -141,7 +141,7 @@ public class SettingsPanel extends JPanel {
             cancelAction.run();
         });
 
-        setLayout(new MigLayout("debug", "[grow, fill][]", "[][][][][][][fill, grow][]"));
+        setLayout(new MigLayout("", "[grow, fill][]", "[][][][][][][fill, grow][]"));
         add(new JLabel("Install directory:"), "wrap");
         add(savePathTextField, "growx");
         add(fileChooserButton, "span, wrap");

@@ -46,7 +46,7 @@ import net.miginfocom.swing.MigLayout;
 public class MainWindow implements Destroyable {
     private static final Dimension PREFERRED_SIZE = new Dimension(1280, 720);
     private static final Dimension MIN_SIZE = new Dimension(640, 480);
-    private static final Dimension SETTINGS_MIN_SIZE = new Dimension(420, 220);
+    private static final Dimension SETTINGS_MIN_SIZE = new Dimension(420, 230);
     private static final Dimension UPDATE_MIN_SIZE = new Dimension(400, 300);
     private static final Dimension ABOUT_MIN_SIZE = new Dimension(420, 150);
 

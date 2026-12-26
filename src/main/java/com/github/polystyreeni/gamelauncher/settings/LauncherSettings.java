@@ -72,6 +72,10 @@ public class LauncherSettings {
 
     private static GameVersion getLatestValidVersion(GameVersion requestedActiveVersion,
         List<VersionInstall> versionInstalls) {
+        if (requestedActiveVersion == null) {
+            // First launch, return without error
+            return null;
+        }
         // Check if active version exists and if it doesn't, automatically activate latest found version.
         GameVersion latestInstalled = null;
         for (VersionInstall install : versionInstalls) {
